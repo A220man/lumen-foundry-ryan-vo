@@ -180,6 +180,7 @@ async def run_inference(
     # Estimate token counts
     prompt_tokens = len(request.prompt.split())
     completion_tokens = len(generated.split())
+    created_at = time.time()
     
     response = InferenceResponse(
         id=f"inf-{int(time.time() * 1000)}",
@@ -192,7 +193,7 @@ async def run_inference(
             "completion_tokens": completion_tokens,
             "total_tokens": prompt_tokens + completion_tokens,
         },
-        created_at=start_time,
+        created_at=created_at,
     )
     
     return response
