@@ -219,6 +219,7 @@ async def stream_inference(
             prompt=prompt,
             max_tokens=max_tokens,
             temperature=temperature,
+            stop=stop,
         ):
             full_text += token
             token_count += 1
