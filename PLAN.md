@@ -41,13 +41,17 @@ Tests: `backend/tests/test_auth.py`, `frontend/tests/Login.test.tsx`, `frontend/
 
 ### inference — LLM inference engine with model management
 
-Status: planned
+Status: in_progress
 
 Acceptance:
 - Model registry API
 - Inference endpoint with streaming
 - GPU memory monitoring
 - Batch inference support
+
+Implementation: `backend/app/api/inference.py - GPU metrics endpoint added`, `backend/app/api/inference.py - GET /inference/gpu-metrics endpoint`
+
+Tests: `backend/tests/test_inference.py - all 7 existing tests pass`
 
 ### dashboard — Developer dashboard with model monitoring
 
