@@ -85,15 +85,20 @@
     {
       "id": "inference",
       "title": "LLM inference engine with model management",
-      "status": "planned",
+      "status": "in_progress",
       "acceptance": [
         "Model registry API",
         "Inference endpoint with streaming",
         "GPU memory monitoring",
         "Batch inference support"
       ],
-      "implementation": [],
-      "tests": []
+      "implementation": [
+        "backend/app/api/inference.py - GPU metrics endpoint added",
+        "backend/app/api/inference.py - GET /inference/gpu-metrics endpoint"
+      ],
+      "tests": [
+        "backend/tests/test_inference.py - all 7 existing tests pass"
+      ]
     },
     {
       "id": "dashboard",

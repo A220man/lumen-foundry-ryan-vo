@@ -289,3 +289,19 @@ async def get_inference_stats(_user=Depends(require_viewer)) -> dict:
         "avg_latency_ms": mock_engine.total_latency / max(mock_engine.request_count, 1),
         "uptime_seconds": time.time() - getattr(mock_engine, 'start_time', time.time()),
     }
+@router.get(
+    "/gpu-metrics",
+    response_model=ModelMetrics,
+    summary="Get GPU memory and utilization metrics",
+)
+async def get_gpu_metrics(_user=Depends(require_viewer)) -> ModelMetrics:
+    """Get GPU memory and utilization metrics.
+
+    Returns simulated GPU metrics if GPU monitoring is enabled,
+    otherwise returns null values.
+    """
+    gpu_memory_mb, gpu_utilization_percent = get_simulated_gpu_metrics()
+    return ModelMetrics(
+        gpu_memory_used_mb=gpu_memory_mb,
+        gpu_utilization_percent=gpu_utilization_percent,
+    )
