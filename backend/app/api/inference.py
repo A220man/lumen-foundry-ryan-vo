@@ -302,6 +302,12 @@ async def get_gpu_metrics(_user=Depends(require_viewer)) -> ModelMetrics:
     """
     gpu_memory_mb, gpu_utilization_percent = get_simulated_gpu_metrics()
     return ModelMetrics(
+        model_id=mock_engine.request_count,
+        total_requests=mock_engine.request_count,
+        successful_requests=mock_engine.request_count,
+        failed_requests=0,
+        avg_latency_ms=mock_engine.total_latency / max(mock_engine.request_count, 1),
+        avg_tokens_per_second=mock_engine.total_tokens / max(mock_engine.total_latency / 1000, 0.001),
         gpu_memory_used_mb=gpu_memory_mb,
         gpu_utilization_percent=gpu_utilization_percent,
     )
