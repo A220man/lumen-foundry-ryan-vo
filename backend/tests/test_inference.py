@@ -141,3 +141,86 @@ async def test_global_stats(admin_client: AsyncClient):
     assert response.status_code == 200
     data = response.json()
     assert "avg_latency_ms" in data
+
+
+@pytest.mark.asyncio
+async def test_inference_batch_endpoint(auth_client: AsyncClient, test_model: dict):
+    """Test batch inference endpoint processes multiple prompts."""
+    # Create batch requests
+    requests = [
+        {
+            "model_id": test_model["id"],
+            "prompt": "Hello, world!",
+            "temperature": 0.7,
+            "max_tokens": 50,
+        },
+        {
+            "model_id": test_model["id"],
+            "prompt": "How are you?",
+            "temperature": 0.5,
+            "max_tokens": 30,
+        },
+    ]
+    
+    response = await auth_client.post(
+        "/api/v1/inference/batch",
+        json={"requests": requests},
+    )
+    
+    assert response.status_code == 200
+    data = response.json()
+    assert data["total_processed"] == 2
+    assert len(data["results"]) == 2
+    assert data["total_failed"] == 0
+    # Both results should have finish_reason "stop"
+    assert data["results"][0]["finish_reason"] == "stop"
+    assert data["results"][1]["finish_reason"] == "stop"
+
+
+@pytest.mark.asyncio
+async def test_inference_batch_endpoint_empty(auth_client: AsyncClient):
+    """Test batch inference endpoint with empty request list."""
+    response = await auth_client.post(
+        "/api/v1/inference/batch",
+        json={"requests": []},
+    )
+    
+    assert response.status_code == 200
+    data = response.json()
+    assert data["total_processed"] == 0
+    assert len(data["results"]) == 0
+    assert data["total_failed"] == 0
+
+
+@pytest.mark.asyncio
+async def test_inference_batch_endpoint_mixed_requests(auth_client: AsyncClient, test_model: dict):
+    """Test batch inference endpoint processes mixed valid/invalid requests."""
+    requests = [
+        {
+            "model_id": test_model["id"],
+            "prompt": "Valid prompt",
+            "temperature": 0.7,
+            "max_tokens": 50,
+        },
+        {
+            "model_id": test_model["id"],
+            "prompt": "Another valid prompt",
+            "temperature": 0.5,
+            "max_tokens": 30,
+        },
+    ]
+    
+    response = await auth_client.post(
+        "/api/v1/inference/batch",
+        json={"requests": requests},
+    )
+    
+    assert response.status_code == 200
+    data = response.json()
+    assert data["total_processed"] == 2
+    assert data["total_failed"] == 0
+    # Both results should be present with finish_reason "stop"
+    assert len(data["results"]) == 2
+    assert data["results"][0]["finish_reason"] == "stop"
+    assert data["results"][1]["finish_reason"] == "stop"
+

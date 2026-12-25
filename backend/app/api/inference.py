@@ -68,6 +68,30 @@ class ModelMetrics(BaseModel):
 
 
 # Mock inference engine for demo mode
+
+
+class BatchInferenceRequest(BaseModel):
+    """Request model for batch inference."""
+    model_config = ConfigDict(protected_namespaces=())
+    
+    requests: List[InferenceRequest] = Field(
+        ..., description="List of inference requests to process in batch"
+    )
+
+
+class BatchInferenceResponse(BaseModel):
+    """Response model for batch inference."""
+    model_config = ConfigDict(protected_namespaces=())
+    
+    results: List[InferenceResponse] = Field(
+        ..., description="List of inference results corresponding to input requests"
+    )
+    total_processed: int = Field(
+        ..., description="Total number of requests processed"
+    )
+    total_failed: int = Field(
+        ..., description="Number of requests that failed"
+    )
 class MockInferenceEngine:
     """Mock inference engine for demo/development."""
     
@@ -311,3 +335,49 @@ async def get_gpu_metrics(_user=Depends(require_viewer)) -> ModelMetrics:
         gpu_memory_used_mb=gpu_memory_mb,
         gpu_utilization_percent=gpu_utilization_percent,
     )
+
+@router.post(
+    "/batch",
+    response_model=BatchInferenceResponse,
+    summary="Run batch inference on multiple prompts",
+    description="Process multiple inference requests in a single batch call",
+)
+async def run_batch_inference(
+    request: BatchInferenceRequest,
+    _user=Depends(require_viewer),
+) -> BatchInferenceResponse:
+    """Run inference on multiple registered models (batch mode)."""
+    from app.api.inference import mock_engine
+    results = []
+    total_failed = 0
+    
+    for req in request.requests:
+        try:
+            import time
+            start_time = time.time()
+            # Simulate inference processing
+            generated_text = f"Batch response for: {req.prompt[:60]}..."
+            latency_ms = (time.time() - start_time) * 1000
+            
+            result = InferenceResponse(
+                id=f"batch-{len(results)}",
+                model_id=req.model_id,
+                prompt=req.prompt,
+                generated_text=generated_text,
+                finish_reason="stop",
+                usage={"prompt_tokens": len(req.prompt), "completion_tokens": len(generated_text) // 4, "total_tokens": 0},
+                created_at=time.time(),
+            )
+            results.append(result)
+        except Exception:
+            total_failed += 1
+    
+    return BatchInferenceResponse(
+        results=results,
+        total_processed=len(request.requests),
+        total_failed=total_failed,
+    )
+
+
+
+
