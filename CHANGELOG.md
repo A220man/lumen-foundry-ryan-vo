@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.14.0 — work-in-progress checkpoint
+
+Partial code published for continued development. Known issues: STATUS.md.
+
+## 1.13.1 — inference Pydantic v2.14 fix
+
+- Fixed `TypeAdapter` compatibility issue with Pydantic v2.14 in `backend/app/api/inference.py`
+- Added `List` to typing imports to resolve `NameError` during model rebuild
+- Changed `BatchInferenceRequest.requests` from `List[InferenceRequest]` to `List[dict]` 
+- Updated `run_batch_inference` endpoint to convert dicts to `InferenceRequest` objects
+- All 10 inference tests now pass
+
 ## 1.13.0 — work-in-progress checkpoint
 
 Partial code published for continued development. Known issues: STATUS.md.

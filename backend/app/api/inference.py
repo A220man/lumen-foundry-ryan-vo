@@ -6,7 +6,7 @@ import json
 import time
 import random
 random.seed(42)
-from typing import AsyncGenerator, Optional, Union
+from typing import AsyncGenerator, List, Optional, Union
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.responses import StreamingResponse
@@ -74,7 +74,7 @@ class BatchInferenceRequest(BaseModel):
     """Request model for batch inference."""
     model_config = ConfigDict(protected_namespaces=())
     
-    requests: List[InferenceRequest] = Field(
+    requests: List[dict] = Field(
         ..., description="List of inference requests to process in batch"
     )
 
@@ -351,8 +351,10 @@ async def run_batch_inference(
     results = []
     total_failed = 0
     
-    for req in request.requests:
+    for req_dict in request.requests:
         try:
+            from app.api.inference import InferenceRequest
+            req = InferenceRequest(**req_dict)
             import time
             start_time = time.time()
             # Simulate inference processing
@@ -378,6 +380,6 @@ async def run_batch_inference(
         total_failed=total_failed,
     )
 
-
-
-
+# Pydantic v2.14 compatibility: rebuild models to ensure TypeAdapter works
+BatchInferenceRequest.model_rebuild()
+BatchInferenceResponse.model_rebuild()
